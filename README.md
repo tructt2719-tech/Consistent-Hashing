@@ -1,4 +1,4 @@
-# TÀI LIỆU PHÂN TÍCH VÀ BẢO VỆ ĐỒ ÁN: CONSISTENT HASHING VISUALIZER
+# TỔNG QUAN COSISTENT HASHING
 
 > **Dự án**: Consistent Hashing Visualizer  
 > **Ngôn ngữ**: Kotlin  
@@ -280,34 +280,3 @@ sequenceDiagram
 | `Canvas` | `HashRingCanvas.kt` | Công cụ vẽ đồ họa 2D tùy chỉnh trên màn hình (vẽ hình tròn ring, các chấm node, vạch chia, cung màu). |
 
 ---
-
-## PHẦN 8. BỘ CÂU HỎI & CÂU TRẢ LỜI BẢO VỆ ĐỒ ÁN (10 NHÓM)
-
-### Nhóm 1. Kiến trúc & Quản lý Dữ liệu
-- **Q1: Làm sao em đảm bảo hai thuật toán so sánh công bằng trên cùng dữ liệu?**
-  - *Trả lời*: Em sử dụng Repository Pattern (`HashingRepository`). Repository quản lý một danh sách `servers` và `keys` duy nhất. Mỗi khi dữ liệu thay đổi, Repository truyền cùng tập dữ liệu này cho cả 2 instance `TraditionalHashing` và `ConsistentHashing` tính toán.
-- **Q2: Tại sao lại dùng StateFlow thay vì LiveData?**
-  - *Trả lời*: StateFlow thuộc Kotlin Coroutines Flow, có hiệu năng cao hơn, hỗ trợ immutability tốt hơn và tương thích hoàn hảo với Jetpack Compose qua `collectAsStateWithLifecycle()`.
-
-### Nhóm 2. Thuật toán Hashing
-- **Q3: Tại sao lại dùng hàm băm FNV-1a mà không dùng MD5 hay SHA-256?**
-  - *Trả lời*: FNV-1a là hàm băm phi mã hóa (non-cryptographic hash) có tốc độ tính toán cực nhanh, độ phân bố đều tốt và tốn rất ít tài nguyên CPU, cực kỳ thích hợp cho các hệ thống Distributed Caching và Load Balancing.
-- **Q4: Tại sao trong thuật toán em băm `key.id` mà không băm `key.value`?**
-  - *Trả lời*: ID là định danh duy nhất và cố định trong suốt vòng đời của key. Tên hay giá trị (`value`) có thể đổi hoặc trùng lặp. Băm theo ID đảm bảo tính ổn định của vị trí băm.
-
-### Nhóm 3. Virtual Nodes & Rehashing
-- **Q5: Virtual Nodes giải quyết vấn đề gì trong Consistent Hashing?**
-  - *Trả lời*: Virtual Nodes giải quyết vấn đề mất cân bằng tải (Hotspot / Data Skew). Bằng cách nhân bản mỗi server vật lý thành nhiều node ảo trên vòng băm, key sẽ được phân phối đều hơn giữa các máy chủ.
-
----
-
-## PHẦN 9. NHỮNG ĐIỂM CẦN CẢNH BẢO & LƯU Ý KIẾN TRÚC
-
-1. **Giới hạn hiển thị trên Canvas**: Khi cấu hình 500 server và 10.000 key, việc vẽ 10.000 nhãn chữ lên Canvas nhỏ sẽ làm chật màn hình. Do đó Canvas được tối ưu hóa chỉ vẽ tập đại diện node chính, trong khi thuật toán bên dưới vẫn tính toán đầy đủ 10.000 key trong bảng thống kê.
-2. **Bộ đếm ID độc lập**: `serverCounter` và `keyCounter` trong `HashingRepository` được thiết kế không giảm khi xóa phần tử để tránh hiện tượng tái sử dụng ID cũ (vi phạm tính ổn định định danh).
-
----
-
-## PHẦN 10. TỔNG KẾT
-
-Tài liệu này tổng hợp toàn bộ tri thức kiến trúc, thuật toán, luồng dữ liệu và chi tiết từng file code của dự án **Consistent Hashing Visualizer**. Dự án đã được build thành công, pass 100% các bài Unit Test tự động và sẵn sàng cho buổi bảo vệ đồ án!
